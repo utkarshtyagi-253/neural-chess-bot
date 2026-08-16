@@ -1,15 +1,18 @@
+import os
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import chess
 import numpy as np
 import tensorflow as tf
 
 app = Flask(__name__)
+CORS(app)  # Allow cross-origin requests from the Node.js frontend
 
 model = tf.keras.models.load_model("chess_model.keras")
 
 
 def board_to_matrix(board):
-    matrix = np.zeros((8,8,12), dtype=np.int8)
+    matrix = np.zeros((8, 8, 12), dtype=np.int8)
 
     for square, piece in board.piece_map().items():
         row = square // 8
@@ -32,7 +35,6 @@ def index_to_move(index):
 
 
 def get_bot_move(board):
-
     input_board = board_to_matrix(board)
     input_board = np.expand_dims(input_board, axis=0)
 
@@ -46,23 +48,23 @@ def get_bot_move(board):
         if move in board.legal_moves:
             return move.uci()
 
-    # fallback
+    # fallback: return first legal move
     return list(board.legal_moves)[0].uci()
 
 
 @app.route("/bot_move", methods=["POST"])
 def bot_move():
-
     fen = request.json["fen"]
-
     board = chess.Board(fen)
-
     move = get_bot_move(board)
-
     return jsonify({"move": move})
+
 
 @app.route("/")
 def home():
-    return "Chess AI Bot API Running"
+    return "Chess AI Bot API Running ♟️"
 
-app.run(port=5000)
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)

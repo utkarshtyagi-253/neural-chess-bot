@@ -1,0 +1,28 @@
+services:
+  # ── Flask AI Backend ──────────────────────────────────────────────────────
+  - type: web
+    name: neural-chess-flask
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn bot_api:app --bind 0.0.0.0:$PORT --workers 1 --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+
+  # ── Node.js Frontend ──────────────────────────────────────────────────────
+  - type: web
+    name: neural-chess-node
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "20.0.0"
+      - key: FLASK_API_URL
+        # After the Flask service is deployed, replace the URL below with your
+        # actual Render Flask service URL (e.g. https://neural-chess-flask.onrender.com)
+        value: https://neural-chess-flask.onrender.com

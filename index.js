@@ -1,4 +1,5 @@
 const express = require('express');
+const FLASK_API_URL = process.env.FLASK_API_URL || 'http://localhost:5000';
 const { Server } = require('socket.io');
 const http = require("http");
 const { Chess } = require("chess.js");
@@ -69,7 +70,7 @@ io.on("connection", function(uniquesocket) {
 
         try{
 
-            const response = await axios.post("http://localhost:5000/bot_move",{
+            const response = await axios.post(`${FLASK_API_URL}/bot_move`, {
                 fen: chess.fen()
             });
 
@@ -100,6 +101,7 @@ io.on("connection", function(uniquesocket) {
 
 });
 
-server.listen(3000,()=>{
-    console.log("listening on port 3000");
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+    console.log(`Listening on port ${PORT}`);
 });
